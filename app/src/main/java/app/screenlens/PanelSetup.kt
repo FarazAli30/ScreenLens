@@ -19,5 +19,6 @@ fun PanelSetup() {
         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
             Uri.parse("package:${context.packageName}")))
     }) { Text("App info") }
+    Button({ context.startActivity(Intent(context, FilesActivity::class.java)) }) { Text("File manager") }
     Text("Speed checks", style = MaterialTheme.typography.titleMedium)
 }

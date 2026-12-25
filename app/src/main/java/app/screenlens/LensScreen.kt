@@ -155,7 +155,8 @@ fun LensScreen(bitmap: Bitmap, close: () -> Unit) {
                     TextButton({
                         context.getSystemService(Context.CLIPBOARD_SERVICE).let { it as ClipboardManager }
                             .setPrimaryClip(ClipData.newPlainText("ScreenLens", text()))
-                        close()
+                        Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                        selection = null
                     }, enabled = has) { Text("Copy") }
                     TextButton({ selection = words.indices }) { Text("Select all") }
                     TextButton({

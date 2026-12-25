@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application android:label="ScreenLens" android:extractNativeLibs="true"
+  <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+  <application android:icon="@mipmap/ic_launcher" android:label="ScreenLens" android:extractNativeLibs="true"
       android:theme="@android:style/Theme.Material.Light.NoActionBar">
     <activity android:name=".MainActivity" android:exported="true">
       <intent-filter>
@@ -16,5 +17,10 @@
         android:icon="@drawable/ic_lens" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
     </service>
+    <activity android:name=".FilesActivity" android:exported="false" android:label="Files"/>
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="app.screenlens.files"
+        android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/paths"/>
+    </provider>
   </application>
 </manifest>

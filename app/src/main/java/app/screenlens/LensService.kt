@@ -97,6 +97,8 @@ class LensService : AccessibilityService() {
         hidePanel()
         if (tile == PanelItem.COPY) {
             capture()
+        } else if (tile == PanelItem.FILES) {
+            startActivity(Intent(this, FilesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } else if (tile == PanelItem.FLOAT) {
             val prefs = getSharedPreferences("ui", MODE_PRIVATE)
             prefs.edit().putBoolean("float", !prefs.getBoolean("float", true)).apply()
@@ -192,7 +194,13 @@ class LensService : AccessibilityService() {
         var startX = 0
         var startY = 0
         var dragged = false
+        val fade = Runnable { view.animate().alpha(0.3f).setDuration(300).start() }
+        view.postDelayed(fade, 2500)
         view.setOnTouchListener { v, e ->
+            v.removeCallbacks(fade)
+            v.animate().cancel()
+            v.alpha = 1f
+            if (e.action == MotionEvent.ACTION_UP || e.action == MotionEvent.ACTION_CANCEL) v.postDelayed(fade, 2500)
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = e.rawX; downY = e.rawY; startX = lp.x; startY = lp.y; dragged = false
