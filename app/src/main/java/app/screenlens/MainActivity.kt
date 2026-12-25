@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
                     SystemClock.elapsedRealtime() - t
                 }
                 runOnUiThread { shot = bmp to words }
-                "OCR first ${times[0]} ms, repeat ${times[1]} ms, ${words.size} words\n" +
+                "Total for 3 settings: ${times[0]} ms, then ${times[1]} ms (see [..] at end)\n" +
                     words.joinToString(" ") { it.text }
             }
         }
@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
             Modifier.safeDrawingPadding().padding(16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            PanelSetup()
             Button({ pick.launch("image/png") }, enabled = !busy) { Text("1. OCR a screenshot") }
             Button({ job(::ffmpegCheck) }, enabled = !busy) { Text("2. FFmpeg") }
             Button({ job(::pluginCheck) }, enabled = !busy) { Text("3. Plugin import") }
