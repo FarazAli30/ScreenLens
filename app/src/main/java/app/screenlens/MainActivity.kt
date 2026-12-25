@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
                     SystemClock.elapsedRealtime() - t
                 }
                 runOnUiThread { shot = bmp to words }
-                "Total for 3 settings: ${times[0]} ms, then ${times[1]} ms (see [..] at end)\n" +
+                "OCR first ${times[0]} ms, repeat ${times[1]} ms, ${words.size} words\n" +
                     words.joinToString(" ") { it.text }
             }
         }

@@ -4,28 +4,21 @@ import sys
 import time
 import zipfile
 
-_parsers = {}
+_parser = None
 
 
 def ocr(path, width_px):
-    from liteparse import LiteParse
-    report, result = [], []
-    for dpi in (72, 108, 150):
-        if dpi not in _parsers:
-            _parsers[dpi] = LiteParse(ocr_backend="ocria-nano", emit_word_boxes=True, dpi=dpi)
-        start = time.time()
-        pages = _parsers[dpi].parse(path).pages
-        ms = int((time.time() - start) * 1000)
-        words = []
-        for page in pages:
-            s = width_px / page.width
-            for item in page.text_items:
-                for w in item.words or [item]:
-                    words.append(dict(t=w.text, x=w.x * s, y=w.y * s, w=w.width * s, h=w.height * s))
-        report.append(f"[{dpi}dpi {ms}ms {len(words)}w]")
-        result = words
-    result += [dict(t=r, x=0, y=0, w=0, h=0) for r in report]
-    return json.dumps(result)
+    global _parser
+    if _parser is None:
+        from liteparse import LiteParse
+        _parser = LiteParse(ocr_backend="ocria-nano", emit_word_boxes=True, dpi=72)
+    words = []
+    for page in _parser.parse(path).pages:
+        s = width_px / page.width
+        for item in page.text_items:
+            for w in item.words or [item]:
+                words.append(dict(t=w.text, x=w.x * s, y=w.y * s, w=w.width * s, h=w.height * s))
+    return json.dumps(words)
 
 
 def plugin(wheel, dest):

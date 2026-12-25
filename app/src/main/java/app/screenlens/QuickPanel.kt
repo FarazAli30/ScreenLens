@@ -9,12 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-enum class PanelItem(val icon: String, val label: String, val phase: Int) {
-    COPY("📋", "Copy text", 3), CONVERT("🔄", "Convert", 5), FILES("📁", "Files", 4),
-    PLUGINS("🧩", "Plugins", 7), FLOAT("🔘", "Float button", 2), CLOSE("✖️", "Close", 2)
+enum class PanelItem(val icon: Int, val label: String, val phase: Int) {
+    COPY(R.drawable.ic_copy, "Copy text", 3), CONVERT(R.drawable.ic_convert, "Convert", 5), FILES(R.drawable.ic_files, "Files", 4), PLUGINS(R.drawable.ic_plugin, "Plugins", 7), FLOAT(R.drawable.ic_float, "Float button", 2), CLOSE(R.drawable.ic_close, "Close", 2)
 }
 
 @Composable
@@ -31,7 +31,7 @@ fun QuickPanel(close: () -> Unit, open: (PanelItem) -> Unit) {
                                         .padding(vertical = 14.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                    Text(item.icon, style = MaterialTheme.typography.headlineMedium)
+                                    Icon(painterResource(item.icon), null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
                                     Text(item.label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
                                 }
                             }

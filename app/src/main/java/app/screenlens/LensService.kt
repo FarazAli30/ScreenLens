@@ -2,6 +2,11 @@ package app.screenlens
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
+import android.view.Display
 import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
@@ -53,6 +58,7 @@ class LensService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         hidePanel()
+        closeLens()
         removeButton()
         instance = null
         return false
@@ -89,13 +95,71 @@ class LensService : AccessibilityService() {
 
     private fun onTile(tile: PanelItem) {
         hidePanel()
-        if (tile == PanelItem.FLOAT) {
+        if (tile == PanelItem.COPY) {
+            capture()
+        } else if (tile == PanelItem.FLOAT) {
             val prefs = getSharedPreferences("ui", MODE_PRIVATE)
             prefs.edit().putBoolean("float", !prefs.getBoolean("float", true)).apply()
             refreshButton()
         } else {
             Toast.makeText(this, "${tile.label}: coming in phase ${tile.phase}", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private var lens: Pair<View, OverlayOwner>? = null
+    private var capturing = false
+
+    private fun capture() {
+        if (capturing || lens != null) return
+        capturing = true
+        button?.visibility = View.GONE
+        // Wait for the panel and button to leave the screen
+        Handler(Looper.getMainLooper()).postDelayed({
+            takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+                override fun onSuccess(result: ScreenshotResult) {
+                    val buffer = result.hardwareBuffer
+                    val bitmap = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)!!
+                        .copy(Bitmap.Config.ARGB_8888, false)
+                    buffer.close()
+                    showLens(bitmap)
+                }
+                override fun onFailure(errorCode: Int) {
+                    capturing = false
+                    button?.visibility = View.VISIBLE
+                    Toast.makeText(this@LensService, "Capture failed ($errorCode)", Toast.LENGTH_LONG).show()
+                }
+            })
+        }, 350)
+    }
+
+    private fun showLens(bitmap: Bitmap) {
+        capturing = false
+        val owner = OverlayOwner()
+        val view = ComposeView(this).apply {
+            setViewTreeLifecycleOwner(owner)
+            setViewTreeSavedStateRegistryOwner(owner)
+            setContent { LensScreen(bitmap, ::closeLens) }
+        }
+        val lp = params(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
+            flags = flags or LayoutParams.FLAG_LAYOUT_IN_SCREEN or LayoutParams.FLAG_LAYOUT_NO_LIMITS
+            layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            fitInsetsTypes = 0
+        }
+        windows.addView(view, lp)
+        lens = view to owner
+    }
+
+    private fun closeLens() {
+        val (view, owner) = lens ?: return
+        windows.removeView(view)
+        owner.destroy()
+        lens = null
+        button?.visibility = View.VISIBLE
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        closeLens() // a frozen frame no longer matches after rotation
     }
 
     private fun removeButton() {
