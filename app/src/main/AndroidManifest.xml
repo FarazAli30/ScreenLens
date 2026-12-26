@@ -29,5 +29,6 @@
     </provider>
     <service android:name=".JobService" android:exported="false"
         android:foregroundServiceType="dataSync|mediaProcessing"/>
+    <activity android:name=".PluginsActivity" android:exported="false"/>
   </application>
 </manifest>

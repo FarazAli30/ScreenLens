@@ -78,11 +78,17 @@ class LensService : AccessibilityService() {
         val view = ComposeView(this).apply {
             setViewTreeLifecycleOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
-            setContent { QuickPanel(::hidePanel, ::onTile) }
+            val plugins = Plugins.list(this@LensService).filter { it.optBoolean("panel") }
+            setContent { QuickPanel(::hidePanel, ::onTile, plugins) { openPlugins(it) } }
         }
         windows.addView(view, params(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         panel = view to owner
         button?.visibility = View.GONE
+    }
+
+    private fun openPlugins(id: String?) {
+        hidePanel()
+        startActivity(Intent(this, PluginsActivity::class.java).putExtra("id", id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     fun hidePanel() {
@@ -95,7 +101,9 @@ class LensService : AccessibilityService() {
 
     private fun onTile(tile: PanelItem) {
         hidePanel()
-        if (tile == PanelItem.COPY) {
+        if (tile == PanelItem.PLUGINS) {
+            openPlugins(null)
+        } else if (tile == PanelItem.COPY) {
             capture()
         } else if (tile == PanelItem.FILES || tile == PanelItem.CONVERT) {
             startActivity(Intent(this, FilesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

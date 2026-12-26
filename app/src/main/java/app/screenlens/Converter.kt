@@ -44,7 +44,17 @@ object Converter {
             log.appendLine(it)
             if (log.length > 20000) log.delete(0, 10000)
         }
-        check(process.waitFor() == 0) { "Conversion failed: ${log.toString().takeLast(300)}" }
+        val code = process.waitFor()
+        if (code != 0) {
+            runCatching {
+                val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "ScreenLens")
+                dir.mkdirs()
+                File(dir, "last-error.log").writeText("${args.joinToString(" ")}\nexit $code\n$log")
+            }
+            val reason = log.lines().filter { Regex("(?i)error|invalid|fail|denied|no such|does not").containsMatchIn(it) }
+                .take(2).joinToString(" | ")
+            error("exit $code. ${reason.take(160)} (see Download/ScreenLens/last-error.log)")
+        }
         return log.toString()
     }
 
@@ -68,7 +78,7 @@ object Converter {
         val dir = beside ?: File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "ScreenLens")
         check(dir.isDirectory || dir.mkdirs()) { "Cannot create the output folder" }
         val out = unique(dir, "${source.nameWithoutExtension}.${preset.ext}")
-        return runCatching { run(context, listOf("-n", "-i", source.path) + preset.args + out.path, started, line); out }
+        return runCatching { run(context, listOf("-n", "-max_error_rate", "1", "-i", source.path) + preset.args + out.path, started, line); out }
             .onFailure { out.delete() }.getOrThrow()
     }
 }

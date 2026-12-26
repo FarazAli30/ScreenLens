@@ -18,11 +18,17 @@ enum class PanelItem(val icon: Int, val label: String, val phase: Int) {
 }
 
 @Composable
-fun QuickPanel(close: () -> Unit, open: (PanelItem) -> Unit) {
+fun QuickPanel(
+    close: () -> Unit, open: (PanelItem) -> Unit,
+    plugins: List<org.json.JSONObject>, openPlugin: (String) -> Unit,
+) {
     MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
         Box(Modifier.fillMaxSize().background(Color(0x66000000)).clickable(onClick = close), Alignment.Center) {
             Surface(Modifier.padding(24.dp).widthIn(max = 360.dp).clickable {}, shape = MaterialTheme.shapes.extraLarge) {
                 Column(Modifier.padding(16.dp)) {
+                    plugins.take(4).forEach { p ->
+                        TextButton({ openPlugin(p.getString("id")) }, Modifier.fillMaxWidth()) { Text(p.getString("name")) }
+                    }
                     PanelItem.entries.chunked(3).forEach { row ->
                         Row {
                             row.forEach { item ->

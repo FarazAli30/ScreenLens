@@ -174,6 +174,7 @@ open class FilesActivity : ComponentActivity() {
                                 item("Select all") { picked = files.toSet() }
                                 item("Sort: $sort") { sort = when (sort) { "Name" -> "Date"; "Date" -> "Size"; else -> "Name" } }
                                 item(if (hidden) "Hide hidden files" else "Show hidden files") { hidden = !hidden }
+                                item("Plugins") { startActivity(Intent(this@FilesActivity, PluginsActivity::class.java)) }
                                 item("Setup and floating button") { dialog = "setup" }
                             }
                         },
