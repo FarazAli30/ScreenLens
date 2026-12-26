@@ -7,6 +7,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -139,15 +141,13 @@ fun LensScreen(bitmap: Bitmap, close: () -> Unit) {
             area?.let { drawRect(Color.White, it.topLeft, Size(it.width, it.height), style = Stroke(3.dp.toPx())) }
         }
 
-        Surface(Modifier.align(Alignment.TopCenter).padding(top = 48.dp), shape = MaterialTheme.shapes.large) {
-            Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(status)
-                TextButton(close) { Text("Close") }
-            }
-        }
-        if (words.isNotEmpty()) {
-            Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp), shape = MaterialTheme.shapes.extraLarge) {
-                Row(Modifier.padding(horizontal = 4.dp)) {
+        Surface(Modifier.align(Alignment.BottomCenter).padding(12.dp).padding(bottom = 48.dp), shape = MaterialTheme.shapes.extraLarge) {
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(status, Modifier.weight(1f).padding(start = 8.dp))
+                    TextButton(close) { Text("Close") }
+                }
+                if (words.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState())) {
                     val has = selection != null
                     TextButton({
                         context.getSystemService(Context.CLIPBOARD_SERVICE).let { it as ClipboardManager }

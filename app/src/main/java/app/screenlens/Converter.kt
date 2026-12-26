@@ -31,11 +31,16 @@ object Converter {
         Preset("bmp", listOf("-frames:v", "1"), listOf("bmp")),
     )
 
-    private fun run(context: Context, args: List<String>): String {
+    private fun run(
+        context: Context, args: List<String>,
+        started: (Process) -> Unit = {}, line: (String) -> Unit = {},
+    ): String {
         val exe = "${context.applicationInfo.nativeLibraryDir}/libffmpeg.so"
         val process = ProcessBuilder(listOf(exe, "-hide_banner", "-nostdin") + args).redirectErrorStream(true).start()
+        started(process)
         val log = StringBuilder()
         process.inputStream.bufferedReader().forEachLine {
+            line(it)
             log.appendLine(it)
             if (log.length > 20000) log.delete(0, 10000)
         }
@@ -55,12 +60,15 @@ object Converter {
         return all.filter { p -> p.ext != type && have.containsAll(p.needs) }
     }
 
-    fun convert(context: Context, source: File, preset: Preset): File {
+    fun convert(
+        context: Context, source: File, preset: Preset,
+        started: (Process) -> Unit, line: (String) -> Unit,
+    ): File {
         val beside = source.parentFile?.takeIf { it.canWrite() }
         val dir = beside ?: File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "ScreenLens")
         check(dir.isDirectory || dir.mkdirs()) { "Cannot create the output folder" }
         val out = unique(dir, "${source.nameWithoutExtension}.${preset.ext}")
-        return runCatching { run(context, listOf("-n", "-i", source.path) + preset.args + out.path); out }
+        return runCatching { run(context, listOf("-n", "-i", source.path) + preset.args + out.path, started, line); out }
             .onFailure { out.delete() }.getOrThrow()
     }
 }

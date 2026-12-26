@@ -2,6 +2,7 @@ package app.screenlens
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
@@ -109,7 +110,7 @@ open class FilesActivity : ComponentActivity() {
         var menu by remember { mutableStateOf(false) }
         var formats by remember { mutableStateOf(listOf<Preset>()) }
 
-        LaunchedEffect(dir, query, sort, hidden, version) {
+        LaunchedEffect(dir, query, sort, hidden, version, JobQueue.finished) {
             files = withContext(Dispatchers.IO) {
                 val q = query
                 val all = if (q.isNullOrBlank()) dir.listFiles()?.toList().orEmpty()
@@ -262,7 +263,9 @@ open class FilesActivity : ComponentActivity() {
                         TextButton({
                             val source = picked.first()
                             dialog = ""
-                            work { "Saved: " + Converter.convert(applicationContext, source, preset).path }
+                            if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+                            JobQueue.add(applicationContext, ConvertJob(source, preset))
+                            picked = emptySet()
                         }) { Text(preset.ext.uppercase()) }
                     }
                 }
