@@ -59,6 +59,7 @@ val checkWheel = tasks.register("checkWheel") {
 tasks.named("preBuild") { dependsOn(checkWheel) }
 
 dependencies {
+    implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("androidx.core:core:1.16.0")
     implementation("androidx.lifecycle:lifecycle-runtime:2.8.7")
     implementation("androidx.savedstate:savedstate:1.2.1")

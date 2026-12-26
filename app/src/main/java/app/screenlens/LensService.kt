@@ -97,7 +97,7 @@ class LensService : AccessibilityService() {
         hidePanel()
         if (tile == PanelItem.COPY) {
             capture()
-        } else if (tile == PanelItem.FILES) {
+        } else if (tile == PanelItem.FILES || tile == PanelItem.CONVERT) {
             startActivity(Intent(this, FilesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } else if (tile == PanelItem.FLOAT) {
             val prefs = getSharedPreferences("ui", MODE_PRIVATE)

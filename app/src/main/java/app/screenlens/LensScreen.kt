@@ -24,8 +24,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.chaquo.python.Python
-import com.chaquo.python.android.AndroidPlatform
 import java.io.File
 import kotlin.concurrent.thread
 
@@ -53,10 +51,9 @@ fun LensScreen(bitmap: Bitmap, close: () -> Unit) {
         thread {
             val start = System.currentTimeMillis()
             val result = runCatching {
-                if (!Python.isStarted()) Python.start(AndroidPlatform(app))
                 val file = File(app.cacheDir, "screen.png")
                 file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                LiteParseEngine().recognize(file, bitmap.width).also { file.delete() }
+                MlKitEngine().recognize(file, bitmap.width).also { file.delete() }
             }
             app.mainExecutor.execute {
                 result.onSuccess {
